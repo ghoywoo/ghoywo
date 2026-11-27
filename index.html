@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>發燒的處理｜互動衛教</title>
+<style>
+  :root{
+    --teal:#0f766e;
+    --teal-dark:#115e59;
+    --teal-soft:#ccfbf1;
+    --coral:#f97362;
+    --coral-soft:#ffe4de;
+    --amber:#f59e0b;
+    --amber-soft:#fef3c7;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f6f8f8;
+    --card:#ffffff;
+    --ok:#15803d;
+    --ok-soft:#dcfce7;
+    --bad:#b91c1c;
+    --bad-soft:#fee2e2;
+    --radius:18px;
+    --shadow:0 6px 24px rgba(15,60,55,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,-apple-system,sans-serif;
+    line-height:1.75;font-size:16px;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  }
+  button{font-family:inherit}
+
+  /* ---------- 頂部 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);
+  }
+  .topbar-inner{max-width:640px;margin:0 auto;padding:10px 16px 8px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);letter-spacing:.02em}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--coral)}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .bar-track{flex:1;height:8px;border-radius:99px;background:#e8efee;overflow:hidden}
+  .bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#14b8a6,#0f766e);transition:width .45s ease}
+  .bar-label{font-size:12px;font-weight:700;color:var(--teal);min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 0}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;border-radius:24px;color:#fff;
+    background:linear-gradient(135deg,#0f766e 0%,#0d9488 55%,#14b8a6 100%);
+    padding:24px 22px 22px;box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-42px;top:-52px;width:170px;height:170px;
+    border-radius:50%;background:rgba(255,255,255,.12);
+  }
+  .hero::before{
+    content:"";position:absolute;right:34px;bottom:-64px;width:120px;height:120px;
+    border-radius:50%;background:rgba(255,255,255,.08);
+  }
+  .hero .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+    padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.04em;
+  }
+  .hero h1{font-size:clamp(26px,7.5vw,34px);line-height:1.25;margin:12px 0 6px;letter-spacing:.01em}
+  .hero p{margin:0;font-size:14px;color:#d7fbf4}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{
+    font-size:12px;padding:5px 10px;border-radius:99px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#ecfeff;
+  }
+
+  /* ---------- 提示 ---------- */
+  .notice{
+    display:flex;gap:10px;align-items:flex-start;
+    margin-top:16px;padding:13px 15px;border-radius:14px;
+    background:var(--amber-soft);border:1px solid #fde68a;color:#78350f;font-size:13.5px;
+  }
+  .notice .ico{font-size:18px;line-height:1.4}
+  .notice b{color:#92400e}
+
+  /* ---------- 章節 ---------- */
+  .section{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 18px;margin-top:14px;box-shadow:0 2px 10px rgba(15,60,55,.04);
+    position:relative;transition:border-color .3s,box-shadow .3s;
+  }
+  .section.is-read{border-color:#99f6e4;box-shadow:0 2px 14px rgba(13,148,136,.10)}
+  .sec-head{display:flex;align-items:flex-start;gap:12px}
+  .sec-icon{
+    flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+    font-size:21px;background:var(--teal-soft);
+  }
+  .sec-title{flex:1;min-width:0}
+  .sec-title h2{margin:0;font-size:18.5px;line-height:1.4;letter-spacing:.01em}
+  .sec-title .sub{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .read-badge{
+    flex:0 0 auto;font-size:11px;font-weight:800;color:var(--teal);
+    background:var(--teal-soft);border-radius:99px;padding:3px 9px;
+    opacity:0;transform:scale(.85);transition:.25s;white-space:nowrap;margin-top:3px;
+  }
+  .section.is-read .read-badge{opacity:1;transform:scale(1)}
+
+  .section ul{margin:12px 0 0;padding-left:1.15em}
+  .section li{margin:7px 0}
+  .section li::marker{color:var(--teal)}
+  .section p{margin:10px 0 0}
+  .hl{background:linear-gradient(transparent 62%,#fde68a 62%);font-weight:700;padding:0 2px}
+  .keybox{
+    margin-top:14px;padding:12px 14px;border-radius:12px;
+    background:#f0fdfa;border-left:4px solid var(--teal);font-size:14px;color:#134e4a;
+  }
+  .keybox b{color:var(--teal-dark)}
+
+  .think{
+    margin-top:16px;border:1px dashed #cbd5e1;border-radius:13px;overflow:hidden;background:#fbfdfd;
+  }
+  .think summary{
+    cursor:pointer;list-style:none;padding:12px 14px;font-size:14px;font-weight:700;color:var(--teal-dark);
+    display:flex;align-items:center;gap:8px;
+  }
+  .think summary::-webkit-details-marker{display:none}
+  .think summary .arrow{margin-left:auto;transition:transform .25s;font-size:12px;color:var(--muted)}
+  .think[open] summary .arrow{transform:rotate(180deg)}
+  .think .ans{padding:0 14px 13px;font-size:14px;color:#374151;border-top:1px dashed #e2e8f0;margin-top:0}
+  .think .ans p{margin:10px 0 0}
+
+  /* 體溫表 */
+  .temp-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;font-size:13.5px;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+  .temp-table th{background:#f0fdfa;color:var(--teal-dark);font-size:12.5px;padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
+  .temp-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+  .temp-table tr:last-child td{border-bottom:0}
+  .temp-table td:first-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .lv{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+  .lv.normal{background:#e5e7eb;color:#374151}
+  .lv.mild{background:var(--teal-soft);color:#115e59}
+  .lv.mid{background:var(--amber-soft);color:#92400e}
+  .lv.high{background:var(--coral-soft);color:#9f1239}
+
+  /* ---------- 底部 CTA ---------- */
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .dock-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .dock-info{flex:1;min-width:0}
+  .dock-info .t{font-size:13px;font-weight:800;color:var(--ink)}
+  .dock-info .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .btn{
+    border:0;border-radius:14px;padding:13px 20px;font-size:15px;font-weight:800;
+    cursor:pointer;transition:transform .12s,opacity .2s,box-shadow .2s;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;box-shadow:0 6px 16px rgba(13,148,136,.28)}
+  .btn-primary:disabled{background:#cbd5e1;color:#fff;box-shadow:none;cursor:not-allowed}
+  .btn-ghost{background:#fff;color:var(--teal-dark);border:1.5px solid #99f6e4}
+  .btn-block{width:100%}
+
+  /* ---------- 測驗 ---------- */
+  .quiz{display:none}
+  .quiz.active{display:block;animation:fadeUp .35s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+  .quiz-top .qcount{font-size:13px;font-weight:800;color:var(--teal-dark)}
+  .quiz-top .score-pill{font-size:12px;font-weight:700;color:var(--muted)}
+  .q-progress{display:flex;gap:5px;margin-bottom:14px}
+  .q-progress i{flex:1;height:6px;border-radius:99px;background:#e2e8f0;transition:background .3s}
+  .q-progress i.done{background:var(--teal)}
+  .q-progress i.now{background:var(--coral)}
+
+  .qcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow)}
+  .qcard .qtag{font-size:11.5px;font-weight:800;color:var(--coral);letter-spacing:.08em}
+  .qcard h2{font-size:18px;line-height:1.55;margin:7px 0 4px;font-weight:800}
+  .qcard .hint{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+
+  .opt{
+    width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 14px;margin-top:10px;font-size:15px;line-height:1.55;color:var(--ink);
+    display:flex;gap:11px;align-items:flex-start;cursor:pointer;transition:.18s;
+  }
+  .opt:hover:not(:disabled){border-color:#5eead4;background:#f0fdfa}
+  .opt:disabled{cursor:default}
+  .opt .k{
+    flex:0 0 auto;width:25px;height:25px;border-radius:8px;background:#f1f5f9;color:#475569;
+    display:grid;place-items:center;font-size:12.5px;font-weight:800;margin-top:1px;transition:.18s;
+  }
+  .opt.correct{border-color:#22c55e;background:var(--ok-soft)}
+  .opt.correct .k{background:#22c55e;color:#fff}
+  .opt.wrong{border-color:#ef4444;background:var(--bad-soft)}
+  .opt.wrong .k{background:#ef4444;color:#fff}
+  .opt.dim{opacity:.55}
+
+  .feedback{
+    display:none;margin-top:14px;padding:13px 14px;border-radius:13px;font-size:14px;line-height:1.7;
+  }
+  .feedback.show{display:block;animation:fadeUp .25s ease}
+  .feedback.ok{background:var(--ok-soft);border:1px solid #86efac;color:#14532d}
+  .feedback.bad{background:var(--bad-soft);border:1px solid #fca5a5;color:#7f1d1d}
+  .feedback .fb-title{font-weight:800;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+  .feedback p{margin:4px 0 0}
+
+  .qactions{margin-top:14px}
+
+  /* ---------- 結果 ---------- */
+  .result{display:none}
+  .result.active{display:block;animation:fadeUp .35s ease}
+  .score-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 20px;text-align:center;box-shadow:var(--shadow)}
+  .ring{
+    width:132px;height:132px;border-radius:50%;margin:4px auto 14px;
+    display:grid;place-items:center;position:relative;
+    background:conic-gradient(var(--teal) calc(var(--p)*1%),#e2e8f0 0);
+  }
+  .ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff}
+  .ring .num{position:relative;font-size:34px;font-weight:900;color:var(--teal-dark);line-height:1;font-variant-numeric:tabular-nums}
+  .ring .num small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+  .score-card h2{font-size:21px;margin:0 0 6px}
+  .score-card .msg{color:var(--muted);font-size:14px;margin:0 auto;max-width:34em}
+  .best{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:4px 11px;border-radius:99px}
+
+  .review{margin-top:14px}
+  .review h3{font-size:15px;margin:0 0 8px;color:var(--ink)}
+  .rev-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:9px;font-size:14px}
+  .rev-item .rq{font-weight:700;margin:0 0 6px}
+  .rev-item .ra{color:var(--ok);font-weight:700}
+  .rev-item .rx{color:#7f1d1d;margin-top:4px}
+  .rev-item .re{color:var(--muted);margin-top:4px;font-size:13px}
+  .result-actions{display:grid;gap:10px;margin-top:16px}
+
+  .foot{margin:22px 0 6px;text-align:center;font-size:11.5px;color:#9ca3af;line-height:1.8}
+  .foot a{color:#0f766e;text-decoration:none;font-weight:700}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:#111827;color:#fff;font-size:13.5px;padding:10px 16px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>中山醫學大學附設醫院・護理部　T-Adult-022</div>
+    <div class="bar-row">
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <div class="bar-label" id="barLabel">閱讀 0 / 8</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 教材 ============ -->
+  <div id="reader">
+    <section class="hero">
+      <span class="tag">🔥 互動衛教教材</span>
+      <h1>發燒的處理</h1>
+      <p>讀完 8 個段落，才能開始 5 題問答。<br>每一步都有回饋，幫您確認真的學會了。</p>
+      <div class="meta">
+        <span class="chip">成人病人及家屬</span>
+        <span class="chip">約 8 分鐘</span>
+        <span class="chip">5 題問答</span>
+      </div>
+    </section>
+
+    <div class="notice">
+      <span class="ico">💡</span>
+      <div><b>使用方式：</b>往下滑閱讀每個段落，看到「已閱讀」才算完成。全部讀完後，底部按鈕會解鎖測驗。每題作答後會立即顯示解析。</div>
+    </div>
+
+    <!-- 1 -->
+    <section class="section" data-sec="s1">
+      <div class="sec-head">
+        <div class="sec-icon">🌡️</div>
+        <div class="sec-title">
+          <h2>1. 發燒處理的常規</h2>
+          <p class="sub">先量體溫，再決定怎麼做</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <table class="temp-table">
+        <thead><tr><th>體溫</th><th>分級</th><th>處理方式</th></tr></thead>
+        <tbody>
+          <tr><td>36.0–37.0℃</td><td><span class="lv normal">正常</span></td><td>維持日常觀察</td></tr>
+          <tr><td>37.0–38.0℃</td><td><span class="lv mild">輕微</span></td><td>使用冰枕治療</td></tr>
+          <tr><td>38.0–39.0℃</td><td><span class="lv mid">中等</span></td><td>使用冰枕 <b>及</b> 溫水擦拭</td></tr>
+          <tr><td>39.0℃ 以上</td><td><span class="lv high">高度</span></td><td>冰枕 <b>及</b> 溫水拭浴，並於醫師指示下給予退燒藥</td></tr>
+        </tbody>
+      </table>
+
+      <div class="keybox">📌 <b>重點：</b>39℃ 以上不可自行亂吃退燒藥，須依醫師指示；發燒期間要<span class="hl">隨時量體溫</span>並注意變化。</div>
+
+      <details class="think">
+        <summary>🤔 想一想：家人量到 38.5℃，只給冰枕這樣夠嗎？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>不夠。38.0–39.0℃ 屬於中等發燒，需要<b>冰枕加上溫水擦拭</b>，兩種一起做效果較好。</p></div>
+      </details>
+    </section>
+
+    <!-- 2 -->
+    <section class="section" data-sec="s2">
+      <div class="sec-head">
+        <div class="sec-icon">🧊</div>
+        <div class="sec-title">
+          <h2>2. 冷敷法：冰枕或冰寶</h2>
+          <p class="sub">裝多少？多久換？一次看懂</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li>冰枕內裝 <b>三分之二冰塊</b>，再加<b>少許冷水</b>。</li>
+        <li>夾緊袋夾，放入塑膠袋內，再用<b>乾毛巾包裹</b>，置於枕後。</li>
+        <li>隨時檢測冰塊，約 <b>2–3 小時更換一次</b>。</li>
+      </ul>
+
+      <div class="keybox">📌 <b>為什麼要包毛巾？</b>避免冰袋直接接觸皮膚造成凍傷或不適。<br><b>為什麼只裝 2/3？</b>留空間讓冰塊與冷水混合，較服貼、好調整。</div>
+
+      <details class="think">
+        <summary>🤔 想一想：冰枕可以直接貼在病人後頸嗎？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>不建議。應先放入塑膠袋、再用乾毛巾包裹後置於枕後，避免直接接觸皮膚。</p></div>
+      </details>
+    </section>
+
+    <!-- 3 -->
+    <section class="section" data-sec="s3">
+      <div class="sec-head">
+        <div class="sec-icon">🌬️</div>
+        <div class="sec-title">
+          <h2>3. 環境及衣物的調節</h2>
+          <p class="sub">發抖要保暖，不發抖仍高燒要散熱</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li>室溫維持 <b>22–27℃</b>、濕度 <b>60%</b>。</li>
+        <li>保持空氣流通，必要時打開窗戶。</li>
+        <li>保持安靜，避免噪音。</li>
+        <li><b>寒顫發抖時</b>：可先加毛毯保暖，必要時給予烤燈。</li>
+        <li><b>寒顫停止、高燒持續時</b>：應<b>慢慢移除毛毯</b>。</li>
+        <li>出汗導致衣物潮濕時，應<b>隨時更換</b>。</li>
+      </ul>
+
+      <div class="keybox">⚠️ <b>別做反：</b>發抖時保暖；發抖停止且仍高燒時要散熱。</div>
+
+      <details class="think">
+        <summary>🤔 想一想：病人已不發抖，但體溫仍 39.2℃，毛毯要繼續蓋著嗎？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>要慢慢移除毛毯。寒顫停止後若高燒持續，繼續厚蓋會妨礙散熱。</p></div>
+      </details>
+    </section>
+
+    <!-- 4 -->
+    <section class="section" data-sec="s4">
+      <div class="sec-head">
+        <div class="sec-icon">💧</div>
+        <div class="sec-title">
+          <h2>4. 水份的補充</h2>
+          <p class="sub">每日約 3000 cc，但要看醫囑</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li>多喝水：每日約 <b>3000 cc</b>。</li>
+        <li>依醫囑給予點滴，補充水份及電解質。</li>
+      </ul>
+
+      <div class="keybox">📌 若有<b>心臟病、腎臟病</b>或醫師限制水分，請依醫囑調整，不要自行大量灌水。</div>
+
+      <details class="think">
+        <summary>🤔 想一想：發燒流汗很多，只喝白開水可以嗎？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>可以補水，但大量流汗也會流失電解質；必要時依醫囑由點滴補充水份及電解質。</p></div>
+      </details>
+    </section>
+
+    <!-- 5 -->
+    <section class="section" data-sec="s5">
+      <div class="sec-head">
+        <div class="sec-icon">🪥</div>
+        <div class="sec-title">
+          <h2>5. 保持清潔舒適</h2>
+          <p class="sub">口腔、嘴唇、皮膚都要照顧</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li><b>口腔護理</b>：保持口腔清潔，如飯後漱口。</li>
+        <li>口唇乾裂時可擦<b>護脣膏</b>。</li>
+        <li>保持皮膚清潔及乾燥，必要時<b>勤換衣物</b>。</li>
+      </ul>
+
+      <details class="think">
+        <summary>🤔 想一想：病人一直流汗，衣服濕了但怕冷不想換，怎麼辦？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>仍應更換。先準備好乾衣物、注意保暖與隱私，快速更換，保持皮膚清潔乾燥。</p></div>
+      </details>
+    </section>
+
+    <!-- 6 -->
+    <section class="section" data-sec="s6">
+      <div class="sec-head">
+        <div class="sec-icon">🛏️</div>
+        <div class="sec-title">
+          <h2>6. 適當的臥位</h2>
+          <p class="sub">舒適、翻身、減少活動</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li>使用枕頭或被單維持舒適臥位。</li>
+        <li>協助更換姿勢。</li>
+        <li>減少活動，減少體熱產生。</li>
+      </ul>
+
+      <details class="think">
+        <summary>🤔 想一想：為什麼發燒時要減少活動？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>活動會產生體熱。適當休息與減少活動，有助於降低體熱產生、保存體力。</p></div>
+      </details>
+    </section>
+
+    <!-- 7 -->
+    <section class="section" data-sec="s7">
+      <div class="sec-head">
+        <div class="sec-icon">🛁</div>
+        <div class="sec-title">
+          <h2>7. 洗澡或溫水拭浴</h2>
+          <p class="sub">水溫 40.5–43℃，輕拍四肢與腋下</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li>合宜水溫 <b>40.5–43℃</b>。</li>
+        <li>以毛巾沾溫水，<b>輕拍</b>身體四肢、腋下等部位。</li>
+      </ul>
+
+      <div class="keybox">⚠️ 水溫不可過燙，也不可用冷水。拭浴前先測水溫，注意保暖與隱私，並觀察有無不適。</div>
+
+      <details class="think">
+        <summary>🤔 想一想：溫水拭浴的水越冰，退燒越快嗎？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>不是。水溫應為 40.5–43℃ 的溫水，以毛巾輕拍四肢、腋下；過冷反而可能引起發抖與不適。</p></div>
+      </details>
+    </section>
+
+    <!-- 8 -->
+    <section class="section" data-sec="s8">
+      <div class="sec-head">
+        <div class="sec-icon">🍚</div>
+        <div class="sec-title">
+          <h2>8. 飲食攝取</h2>
+          <p class="sub">低脂、低糖、高蛋白、高維生素</p>
+        </div>
+        <span class="read-badge">✓ 已閱讀</span>
+      </div>
+
+      <ul>
+        <li>攝取<b>低脂、低糖、高蛋白、高維生素</b>的食物。</li>
+        <li>選擇<b>易消化</b>的食物。</li>
+        <li>依病人喜好，選擇可<b>引起食慾</b>的食物。</li>
+        <li>隨時量體溫並注意體溫變化。</li>
+      </ul>
+
+      <details class="think">
+        <summary>🤔 想一想：發燒沒胃口，準備什麼比較合適？<span class="arrow">▼</span></summary>
+        <div class="ans"><p>以低脂、低糖、高蛋白、高維生素且易消化的食物為主，並依病人喜好調整，少量多餐。</p></div>
+      </details>
+    </section>
+
+    <div class="foot">
+      中山醫學大學附設醫院－護理部　真誠的關心您<br>
+      大慶院區 04-24739595　|　中興院區 04-22621652<br>
+      教材編號 T-Adult-022　·　<a href="#" id="resetLink">重設閱讀進度</a>
+    </div>
+  </div>
+
+  <!-- ============ 測驗 ============ -->
+  <div class="quiz" id="quiz">
+    <div class="quiz-top">
+      <span class="qcount" id="qCount">第 1 / 5 題</span>
+      <span class="score-pill" id="liveScore">已答對 0 題</span>
+    </div>
+    <div class="q-progress" id="qProgress"></div>
+    <div id="qBody"></div>
+  </div>
+
+  <!-- ============ 結果 ============ -->
+  <div class="result" id="result"></div>
+
+</div>
+
+<!-- 底部 CTA -->
+<div class="dock" id="dock">
+  <div class="dock-inner">
+    <div class="dock-info">
+      <div class="t" id="dockTitle">閱讀進度 0 / 8</div>
+      <div class="s" id="dockSub">讀完所有段落才能開始測驗</div>
+    </div>
+    <button class="btn btn-primary" id="startBtn" disabled>開始測驗 🔒</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- 教材資料 ---------------- */
+  var KEY_READ = "fever_read_v1";
+  var KEY_BEST = "fever_best_v1";
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll("[data-sec]"));
+  var total = sections.length;
+  var readSet = new Set();
+  try { readSet = new Set(JSON.parse(localStorage.getItem(KEY_READ) || "[]")); } catch(e){}
+
+  var barFill = document.getElementById("barFill");
+  var barLabel = document.getElementById("barLabel");
+  var dockTitle = document.getElementById("dockTitle");
+  var dockSub = document.getElementById("dockSub");
+  var startBtn = document.getElementById("startBtn");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  function saveRead(){
+    try { localStorage.setItem(KEY_READ, JSON.stringify(Array.from(readSet))); } catch(e){}
+  }
+
+  function markRead(id){
+    if (readSet.has(id)) return;
+    readSet.add(id);
+    saveRead();
+    var el = document.querySelector('[data-sec="' + id + '"]');
+    if (el) el.classList.add("is-read");
+    updateProgress();
+  }
+
+  function updateProgress(){
+    var n = 0;
+    sections.forEach(function(s){ if (readSet.has(s.dataset.sec)) n++; });
+    var pct = Math.round(n / total * 100);
+    barFill.style.width = pct + "%";
+    barLabel.textContent = "閱讀 " + n + " / " + total;
+    dockTitle.textContent = "閱讀進度 " + n + " / " + total;
+    if (n >= total){
+      startBtn.disabled = false;
+      startBtn.innerHTML = "開始測驗 ✨";
+      dockSub.textContent = "已解鎖！點擊開始 5 題問答";
+    } else {
+      startBtn.disabled = true;
+      startBtn.innerHTML = "開始測驗 🔒";
+      dockSub.textContent = "讀完所有段落才能開始測驗";
+    }
+  }
+
+  // 初始狀態
+  sections.forEach(function(s){
+    if (readSet.has(s.dataset.sec)) s.classList.add("is-read");
+  });
+  updateProgress();
+
+  /* ---------------- 閱讀偵測 ---------------- */
+  var timers = {};
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var id = en.target.dataset.sec;
+        if (en.isIntersecting && en.intersectionRatio >= 0.35){
+          if (!timers[id]){
+            timers[id] = setTimeout(function(){ markRead(id); timers[id] = null; }, 1200);
+          }
+        } else {
+          if (timers[id]){ clearTimeout(timers[id]); timers[id] = null; }
+        }
+      });
+    }, { threshold: [0, 0.35, 0.6, 0.9] });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  // 快速滑過也視為讀過
+  var ticking = false;
+  window.addEventListener("scroll", function(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      var line = window.innerHeight * 0.55;
+      sections.forEach(function(s){
+        var r = s.getBoundingClientRect();
+        if (r.bottom < line) markRead(s.dataset.sec);
+      });
+      ticking = false;
+    });
+  }, { passive: true });
+
+  /* ---------------- 測驗題庫 ---------------- */
+  var questions = [
+    {
+      q: "體溫 38.5℃ 屬於哪一級？最合適的處理是？",
+      hint: "先對照體溫分級表，再選處理方式。",
+      options: [
+        "正常，只要多休息",
+        "輕微發燒，只需冰枕",
+        "中等發燒，使用冰枕及溫水擦拭",
+        "高度發燒，立即自行服用退燒藥"
+      ],
+      answer: 2,
+      explain: "38.0–39.0℃ 為中等發燒，應使用冰枕及溫水擦拭治療。39℃ 以上才屬高度發燒，且退燒藥須依醫師指示。"
+    },
+    {
+      q: "冰枕的準備與更換，下列何者正確？",
+      hint: "注意冰塊份量、包覆方式與更換時間。",
+      options: [
+        "冰枕裝滿冰塊，約 6 小時換一次",
+        "裝三分之二冰塊加少許冷水，約 2–3 小時更換一次",
+        "只裝三分之一冰塊，直接貼在皮膚上",
+        "不需要包毛巾，越冰越好"
+      ],
+      answer: 1,
+      explain: "冰枕裝三分之二冰塊並加少許冷水，夾緊袋夾、放入塑膠袋，再用乾毛巾包裹置於枕後；約 2–3 小時更換一次。"
+    },
+    {
+      q: "發燒病人的環境與衣物調節，下列何者錯誤？",
+      hint: "這題要找「錯誤」的敘述。",
+      options: [
+        "室溫維持 22–27℃、濕度 60%",
+        "保持空氣流通，必要時開窗",
+        "寒顫停止後仍高燒，繼續蓋厚毛毯避免著涼",
+        "出汗弄濕衣物時隨時更換"
+      ],
+      answer: 2,
+      explain: "寒顫停止、高燒持續時，應慢慢移除毛毯以利散熱。寒顫發抖時才先加毛毯保暖。"
+    },
+    {
+      q: "有關水分補充與清潔舒適，下列何者正確？",
+      hint: "水分要足夠，但也要考慮個人疾病。",
+      options: [
+        "每日喝水約 3000 cc，但心臟病或腎臟病病人仍須依醫囑調整",
+        "發燒時不必漱口",
+        "口唇乾裂不可擦護脣膏",
+        "皮膚潮濕時不必換衣服，以免著涼"
+      ],
+      answer: 0,
+      explain: "每日約 3000 cc，但需依醫囑與個人疾病調整。另應飯後漱口、口唇乾裂可擦護脣膏、保持皮膚清潔乾燥並勤換衣物。"
+    },
+    {
+      q: "溫水拭浴的正確做法是？",
+      hint: "水溫與手法都很重要。",
+      options: [
+        "水溫 20℃ 以下，越冷越好",
+        "水溫 40.5–43℃，以毛巾沾溫水輕拍四肢、腋下",
+        "用力搓揉全身，促進血液循環",
+        "只擦拭額頭即可"
+      ],
+      answer: 1,
+      explain: "合宜水溫為 40.5–43℃，以毛巾沾溫水輕拍身體四肢、腋下等部位，不可過冷或用力搓揉。"
+    }
+  ];
+
+  /* ---------------- 測驗流程 ---------------- */
+  var reader = document.getElementById("reader");
+  var quizEl = document.getElementById("quiz");
+  var resultEl = document.getElementById("result");
+  var qBody = document.getElementById("qBody");
+  var qCount = document.getElementById("qCount");
+  var qProgress = document.getElementById("qProgress");
+  var liveScore = document.getElementById("liveScore");
+  var dock = document.getElementById("dock");
+
+  var qi = 0;
+  var answers = [];
+  var locked = false;
+
+  function buildProgress(){
+    qProgress.innerHTML = "";
+    for (var i = 0; i < questions.length; i++){
+      var bar = document.createElement("i");
+      if (i < qi) bar.className = "done";
+      else if (i === qi) bar.className = "now";
+      qProgress.appendChild(bar);
+    }
+  }
+
+  function correctCount(){
+    var c = 0;
+    answers.forEach(function(a, i){ if (a === questions[i].answer) c++; });
+    return c;
+  }
+
+  function renderQuestion(){
+    locked = false;
+    var q = questions[qi];
+    qCount.textContent = "第 " + (qi + 1) + " / " + questions.length + " 題";
+    liveScore.textContent = "已答對 " + correctCount() + " 題";
+    buildProgress();
+
+    var html = '<div class="qcard">' +
+      '<div class="qtag">QUESTION ' + (qi + 1) + '</div>' +
+      '<h2>' + q.q + '</h2>' +
+      '<p class="hint">' + q.hint + '</p>';
+
+    q.options.forEach(function(opt, idx){
+      html += '<button class="opt" data-idx="' + idx + '">' +
+        '<span class="k">' + "ABCD".charAt(idx) + '</span>' +
+        '<span class="txt">' + opt + '</span></button>';
+    });
+
+    html += '<div class="feedback" id="fb"></div>' +
+      '<div class="qactions" id="qActions"></div>' +
+      '</div>';
+
+    qBody.innerHTML = html;
+
+    Array.prototype.forEach.call(qBody.querySelectorAll(".opt"), function(btn){
+      btn.addEventListener("click", function(){ choose(parseInt(btn.dataset.idx, 10)); });
+    });
+  }
+
+  function choose(idx){
+    if (locked) return;
+    locked = true;
+    var q = questions[qi];
+    answers[qi] = idx;
+    var isRight = idx === q.answer;
+
+    var opts = qBody.querySelectorAll(".opt");
+    Array.prototype.forEach.call(opts, function(btn, i){
+      btn.disabled = true;
+      if (i === q.answer) btn.classList.add("correct");
+      else if (i === idx) btn.classList.add("wrong");
+      else btn.classList.add("dim");
+    });
+
+    var fb = document.getElementById("fb");
+    fb.className = "feedback show " + (isRight ? "ok" : "bad");
+    fb.innerHTML = '<div class="fb-title">' + (isRight ? "✅ 答對了！" : "❌ 再想想") + '</div>' +
+      '<p>' + q.explain + '</p>';
+
+    liveScore.textContent = "已答對 " + correctCount() + " 題";
+
+    var actions = document.getElementById("qActions");
+    var next = document.createElement("button");
+    next.className = "btn btn-primary btn-block";
+    next.textContent = (qi === questions.length - 1) ? "查看結果 🎯" : "下一題 →";
+    next.addEventListener("click", function(){
+      if (qi === questions.length - 1) showResult();
+      else { qi++; renderQuestion(); window.scrollTo({top: 0, behavior: "smooth"}); }
+    });
+    actions.appendChild(next);
+  }
+
+  function showResult(){
+    var score = correctCount();
+    var pct = Math.round(score / questions.length * 100);
+    var best = 0;
+    try { best = parseInt(localStorage.getItem(KEY_BEST) || "0", 10) || 0; } catch(e){}
+    if (score > best){
+      best = score;
+      try { localStorage.setItem(KEY_BEST, String(best)); } catch(e){}
+    }
+
+    var title, msg;
+    if (score === 5){ title = "太棒了，完全正確！"; msg = "您已完整掌握發燒照護重點，可以放心照顧家人。"; }
+    else if (score === 4){ title = "很不錯！"; msg = "再看一次答錯題目的解析，就能更熟練。"; }
+    else if (score === 3){ title = "已抓到部分重點"; msg = "建議回到教材的「體溫分級」與相關段落複習，再測一次。"; }
+    else { title = "別擔心，再讀一次就好"; msg = "請重新閱讀教材，特別是體溫分級、冰枕與溫水拭浴，您一定會進步。"; }
+
+    var html = '<div class="score-card">' +
+      '<div class="ring" style="--p:' + pct + '"><div class="num">' + score + '<small>答對 / 5</small></div></div>' +
+      '<h2>' + title + '</h2>' +
+      '<p class="msg">' + msg + '</p>' +
+      '<span class="best">最佳紀錄：' + best + ' / 5</span>' +
+      '</div>';
+
+    var wrong = [];
+    answers.forEach(function(a, i){
+      if (a !== questions[i].answer) wrong.push(i);
+    });
+
+    if (wrong.length){
+      html += '<div class="review"><h3>需要複習的題目</h3>';
+      wrong.forEach(function(i){
+        var q = questions[i];
+        html += '<div class="rev-item">' +
+          '<p class="rq">第 ' + (i + 1) + ' 題：' + q.q + '</p>' +
+          '<div class="ra">正確答案：' + "ABCD".charAt(q.answer) + '. ' + q.options[q.answer] + '</div>' +
+          '<div class="rx">您的答案：' + "ABCD".charAt(answers[i]) + '. ' + q.options[answers[i]] + '</div>' +
+          '<div class="re">' + q.explain + '</div>' +
+          '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="review"><h3>全部答對 🎉</h3><div class="rev-item">五題皆正確，請把這些原則用在實際照護上。</div></div>';
+    }
+
+    html += '<div class="result-actions">' +
+      '<button class="btn btn-primary btn-block" id="againBtn">重新測驗</button>' +
+      '<button class="btn btn-ghost btn-block" id="backBtn">回到教材複習</button>' +
+      '</div>';
+
+    resultEl.innerHTML = html;
+    resultEl.classList.add("active");
+    quizEl.classList.remove("active");
+    reader.style.display = "none";
+    dock.style.display = "none";
+    window.scrollTo({top: 0, behavior: "smooth"});
+
+    document.getElementById("againBtn").addEventListener("click", function(){
+      qi = 0; answers = []; resultEl.classList.remove("active");
+      quizEl.classList.add("active"); dock.style.display = "block";
+      renderQuestion(); window.scrollTo({top: 0});
+    });
+    document.getElementById("backBtn").addEventListener("click", function(){
+      resultEl.classList.remove("active"); quizEl.classList.remove("active");
+      reader.style.display = "block"; dock.style.display = "block";
+      window.scrollTo({top: 0});
+    });
+  }
+
+  startBtn.addEventListener("click", function(){
+    var n = 0;
+    sections.forEach(function(s){ if (readSet.has(s.dataset.sec)) n++; });
+    if (n < total){
+      toast("請先讀完所有段落（" + n + " / " + total + "）");
+      var firstUnread = sections.filter(function(s){ return !readSet.has(s.dataset.sec); })[0];
+      if (firstUnread) firstUnread.scrollIntoView({behavior: "smooth", block: "center"});
+      return;
+    }
+    reader.style.display = "none";
+    resultEl.classList.remove("active");
+    quizEl.classList.add("active");
+    dock.style.display = "none";
+    qi = 0; answers = [];
+    renderQuestion();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+
+  document.getElementById("resetLink").addEventListener("click", function(e){
+    e.preventDefault();
+    try { localStorage.removeItem(KEY_READ); } catch(err){}
+    readSet.clear();
+    sections.forEach(function(s){ s.classList.remove("is-read"); });
+    updateProgress();
+    toast("已重設閱讀進度");
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+
+})();
+</script>
+</body>
+</html>
