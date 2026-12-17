@@ -1,0 +1,35 @@
+{
+  "name": "自在更年期｜健康促進互動教材",
+  "short_name": "自在更年期",
+  "description": "給婦女、伴侶與家人的更年期健康促進互動教材：六個學習單元、症狀與照護配對、5 題即時回饋測驗、放鬆練習與一週行動承諾。可離線使用，學習紀錄只存在本機。",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "background_color": "#faf6ef",
+  "theme_color": "#184c45",
+  "categories": ["health", "education", "medical"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
